@@ -1,0 +1,25 @@
+{
+  "name": "game-bai-tien-len",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Real-time multiplayer Tiến Lên Miền Nam web card game",
+  "scripts": {
+    "start": "node src/main.js",
+    "test": "node --test test/*.test.js regression/*.test.js",
+    "test:unit": "node --test test/cards.test.js test/combos.test.js test/rules.test.js test/bot.test.js test/ws-frame.test.js test/architecture.test.js test/i18n.test.js",
+    "test:component": "node --test test/room-manager.test.js",
+    "test:contract": "node --test test/protocol-contract.test.js",
+    "test:functional": "node --test test/functional-multiplayer.test.js",
+    "test:smoke": "node --test test/smoke.test.js",
+    "test:fuzz": "node --test test/fuzz-protocol.test.js",
+    "test:property": "node --test test/property-rules.test.js",
+    "test:bench": "node test/bench-combos.js",
+    "coverage": "mkdir -p coverage && node --test --experimental-test-coverage --test-coverage-include='src/**' --test-coverage-lines=80 --test-coverage-branches=75 --test-coverage-functions=80 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info test/*.test.js regression/*.test.js",
+    "lint": "node scripts/lint.mjs",
+    "check": "node --check src/main.js && npm run lint"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

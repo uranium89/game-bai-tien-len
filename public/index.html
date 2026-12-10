@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tiến Lên Miền Nam — Chơi Nhiều Người</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-suit" aria-hidden="true">♠♥</span>
+        <div>
+          <h1 data-i18n="title">Tiến Lên Miền Nam</h1>
+          <p class="subtitle" data-i18n="subtitle">Sòng bài 2–4 người chơi trực tuyến theo thời gian thực</p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button id="btn-lang-vi" class="lang-btn active" type="button" data-lang="vi">VI</button>
+          <button id="btn-lang-en" class="lang-btn" type="button" data-lang="en">EN</button>
+        </div>
+        <span id="conn-badge" class="pill pill-muted" data-i18n="connecting">Đang kết nối...</span>
+        <span id="player-badge" class="pill pill-dark hidden"></span>
+        <button id="btn-leave-room" class="btn btn-ghost hidden" type="button" data-i18n="leaveRoom">Rời phòng</button>
+      </div>
+    </header>
+
+    <div id="toast-banner" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- LOBBY VIEW -->
+    <main id="lobby-view" class="lobby-grid">
+      <section class="panel card-panel">
+        <h2 data-i18n="profileHeading">Hồ sơ người chơi</h2>
+        <form id="name-form" class="stack">
+          <label for="player-name-input" data-i18n="displayNameLabel">Tên hiển thị</label>
+          <div class="row">
+            <input id="player-name-input" type="text" maxlength="24" data-i18n-placeholder="displayNamePlaceholder" placeholder="Nhập tên của bạn..." required>
+            <button class="btn btn-primary" type="submit" data-i18n="saveBtn">Lưu</button>
+          </div>
+        </form>
+
+        <hr class="divider">
+
+        <h2 data-i18n="createRoomHeading">Tạo phòng mới</h2>
+        <form id="create-room-form" class="stack">
+          <label for="room-name-input" data-i18n="roomNameLabel">Tên phòng (tuỳ chọn)</label>
+          <input id="room-name-input" type="text" maxlength="32" data-i18n-placeholder="roomNamePlaceholder" placeholder="VD: Bàn Sài Gòn">
+          <label for="max-players-select" data-i18n="tableSizeLabel">Số người tối đa</label>
+          <select id="max-players-select">
+            <option value="4" selected data-i18n="size4">4 người (Chuẩn)</option>
+            <option value="3" data-i18n="size3">3 người</option>
+            <option value="2" data-i18n="size2">2 người (1v1)</option>
+          </select>
+          <button id="btn-create-room" class="btn btn-gold" type="submit" data-i18n="createRoomBtn">Tạo phòng</button>
+        </form>
+
+        <hr class="divider">
+
+        <h2 data-i18n="joinCodeHeading">Vào bằng mã phòng</h2>
+        <form id="join-code-form" class="row">
+          <input id="room-code-input" type="text" maxlength="8" data-i18n-placeholder="roomCodePlaceholder" placeholder="ABCD" required>
+          <button class="btn btn-primary" type="submit" data-i18n="joinBtn">Vào bàn</button>
+        </form>
+      </section>
+
+      <section class="panel rooms-panel">
+        <div class="panel-header">
+          <h2 data-i18n="activeRoomsHeading">Danh sách phòng</h2>
+          <button id="btn-refresh-rooms" class="btn btn-ghost" type="button" data-i18n="refreshBtn">Làm mới</button>
+        </div>
+        <div id="rooms-list" class="rooms-list"></div>
+
+        <details class="rules-box" open>
+          <summary data-i18n="rulesTitle">Luật chơi nhanh — Tiến Lên Miền Nam</summary>
+          <ul>
+            <li data-i18n="rule1">Thứ tự lá: 3 &lt; 4 &lt; ... &lt; K &lt; A &lt; 2 (Heo). Chất: ♠ &lt; ♣ &lt; ♦ &lt; ♥.</li>
+            <li data-i18n="rule2">Bộ hợp lệ: Lẻ, Đôi, Sám cô (3 lá), Sảnh (từ 3 lá, không có 2), Tứ quý, Đôi thông (từ 3 đôi, không có 2).</li>
+            <li data-i18n="rule3">Chặt hàng: 3 đôi thông chặt 1 heo; Tứ quý chặt 1 heo, đôi heo, hoặc 3 đôi thông; 4+ đôi thông chặt tới Tứ quý.</li>
+            <li data-i18n="rule4">Mở ván &amp; Tới trắng: Ván đầu đi từ lá nhỏ nhất (3♠). Tới trắng khi có Tứ quý 2, Sảnh rồng (3–A), 6 đôi, 5 đôi thông, hoặc Tứ quý 3 ở ván đầu.</li>
+          </ul>
+        </details>
+      </section>
+    </main>
+
+    <!-- GAME TABLE VIEW -->
+    <main id="table-view" class="table-layout hidden">
+      <section class="table-stage">
+        <div class="room-bar">
+          <div>
+            <span id="room-title" class="room-title"></span>
+            <span id="room-code-pill" class="pill pill-gold"></span>
+            <span id="round-pill" class="pill pill-dark"></span>
+          </div>
+          <div id="host-controls" class="row">
+            <button id="btn-add-bot" class="btn btn-ghost hidden" type="button" data-i18n="addBotBtn">+ Thêm Bot AI</button>
+            <button id="btn-start-game" class="btn btn-gold hidden" type="button" data-i18n="startMatchBtn">Bắt đầu ván</button>
+          </div>
+        </div>
+
+        <div class="felt-table">
+          <div id="opponents-row" class="opponents-row"></div>
+
+          <div class="table-center">
+            <div id="turn-banner" class="turn-banner"></div>
+            <div id="trick-cards" class="trick-cards" aria-label="Current table cards"></div>
+            <div id="trick-meta" class="trick-meta"></div>
+          </div>
+
+          <div class="my-area">
+            <div class="my-header">
+              <div class="row">
+                <span id="my-seat-name" class="my-name"></span>
+                <span id="my-score-pill" class="pill pill-dark"></span>
+                <span id="my-status-pill" class="pill hidden"></span>
+              </div>
+              <div id="selection-preview" class="selection-preview"></div>
+            </div>
+
+            <div id="my-hand" class="hand-tray" role="group" aria-label="Your cards"></div>
+
+            <div class="action-bar">
+              <button id="btn-play" class="btn btn-gold" type="button" disabled data-i18n="playBtn">Đánh bài</button>
+              <button id="btn-pass" class="btn btn-danger" type="button" disabled data-i18n="passBtn">Bỏ lượt</button>
+              <button id="btn-clear" class="btn btn-ghost" type="button" data-i18n="clearBtn">Bỏ chọn</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="side-panel panel">
+        <h3 data-i18n="sideLogHeading">Nhật ký bàn &amp; Trò chuyện</h3>
+        <div id="event-log" class="event-log" aria-live="polite"></div>
+        <form id="chat-form" class="row chat-form">
+          <input id="chat-input" type="text" maxlength="200" data-i18n-placeholder="chatPlaceholder" placeholder="Nhập tin nhắn...">
+          <button class="btn btn-primary" type="submit" data-i18n="sendBtn">Gửi</button>
+        </form>
+      </aside>
+    </main>
+
+    <!-- ROUND OVER MODAL -->
+    <div id="round-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="round-modal-title">
+      <div class="modal-card panel">
+        <h2 id="round-modal-title"></h2>
+        <p id="round-modal-subtitle" class="subtitle"></p>
+        <table class="score-table">
+          <thead>
+            <tr>
+              <th data-i18n="colPlayer">Người chơi</th>
+              <th data-i18n="colCardsLeft">Còn lại</th>
+              <th data-i18n="colPenalties">Phạt</th>
+              <th data-i18n="colRound">Ván này</th>
+              <th data-i18n="colTotal">Tổng</th>
+            </tr>
+          </thead>
+          <tbody id="round-score-body"></tbody>
+        </table>
+        <div class="modal-actions">
+          <button id="btn-next-round" class="btn btn-gold hidden" type="button" data-i18n="startNextRoundBtn">Chơi ván tiếp</button>
+          <button id="btn-close-modal" class="btn btn-ghost" type="button" data-i18n="viewTableBtn">Xem bàn</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
